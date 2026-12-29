@@ -1,0 +1,6 @@
+# MediaPipe Hands with its bundled models, CPython 3.12 x64.
+mediapipe==0.10.21
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+PyYAML==6.0.2
+pywin32==311; sys_platform == "win32"
