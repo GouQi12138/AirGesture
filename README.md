@@ -1,14 +1,44 @@
-# AirGesture
+<p align="center"><img src="docs/images/logo.svg" width="120" alt="AirGesture logo"></p>
+<h1 align="center">AirGesture</h1>
+<p align="center">Track hand poses and motion with a webcam, or use gestures to control the Windows cursor.</p>
+<p align="center">
+  <a href="#run">Run</a> ·
+  <a href="#inputs-and-tools">Inputs and tools</a> ·
+  <a href="#depth">Depth</a> ·
+  <a href="#optional-windows-control">Windows control</a>
+</p>
 
-One application tracks hands, shows poses and motion, and can move objects
-inside the preview. It uses the bundled MediaPipe Hands models. No separate
-Surface build, model download, GPU runtime or device SDK is needed for a webcam.
+The preview window labels each hand with its pose and motion. A webcam is enough:
+the MediaPipe Hands models are bundled, and no GPU runtime or device SDK is needed.
+
+On Windows you can also control the cursor. Start with `--control`, show one hand
+and hold **F8**:
+
+<table>
+  <tr>
+    <th width="33%">Move</th>
+    <th width="33%">Click</th>
+    <th width="33%">Drag</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/move.svg" width="260" alt="Pointing hand moving a cursor"></td>
+    <td><img src="docs/images/click.svg" width="260" alt="Thumb and index fingertips touching"></td>
+    <td><img src="docs/images/drag.svg" width="260" alt="Thumb and index finger in an L"></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">The cursor follows your index fingertip.</td>
+    <td align="center" valign="top">Touch your thumb and index fingertips together, with the other fingers folded.</td>
+    <td align="center" valign="top">Make an L with your thumb and index finger, then move. Release F8 to drop.</td>
+  </tr>
+</table>
 
 ## Run
 
-Use 64-bit CPython 3.12 (x64 on Windows) and PowerShell from this folder:
+Use 64-bit CPython 3.12 (x64 on Windows) and PowerShell:
 
 ```powershell
+git clone https://github.com/GouQi12138/AirGesture.git
+cd AirGesture
 python3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py

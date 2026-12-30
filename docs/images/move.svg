@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Pointing hand moving a cursor on a screen">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#4338ca"/></linearGradient>
+    <clipPath id="card"><rect width="320" height="200" rx="16"/></clipPath>
+  </defs>
+  <rect width="320" height="200" rx="16" fill="url(#bg)"/>
+  <g clip-path="url(#card)">
+  <g transform="translate(22 12)" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#1e1b4b" stroke="#1e1b4b"><g stroke-width="10"><path d="M60 86h36v34c0 12-6 18-8 24v70H56v-66c-6-8-10-16-10-28V86z"/></g><g fill="none" stroke-width="21"><path d="M51.5 96V26"/></g></g>
+    <g fill="#fff" stroke="#fff"><g stroke-width="4"><path d="M60 86h36v34c0 12-6 18-8 24v70H56v-66c-6-8-10-16-10-28V86z"/></g><g fill="none" stroke-width="15"><path d="M51.5 96V26"/></g></g>
+    <g fill="none"><g stroke="#1e1b4b" stroke-width="17.5"><path d="M67 80v17"/><path d="M81 83v17"/><path d="M94 88v17"/><path d="M49 121L75 109"/></g><g stroke="#fff" stroke-width="12.5"><path d="M67 80v17"/><path d="M81 83v17"/><path d="M94 88v17"/><path d="M49 121L75 109"/></g></g>
+  </g>
+  </g>
+  <circle cx="73.5" cy="38" r="4.5" fill="#0ea5e9"/>
+  <path stroke="#fff" stroke-width="5" stroke-linecap="round" d="M230 141v14M212 157h36"/>
+  <rect x="166" y="52" width="128" height="88" rx="9" fill="#1e1b4b" stroke="#fff" stroke-width="5"/>
+  <path fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 8" d="M182 122C190 92 212 116 232 88"/>
+  <path transform="translate(236 78) scale(1.0)" fill="#fff" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round" d="M0 0v21l5.2-4.8 3.6 8 4.2-1.9-3.6-7.8h7.2z"/>
+</svg>
