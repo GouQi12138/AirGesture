@@ -111,7 +111,8 @@ release it to stop. The focused application also receives F8. Quit with **Q**.
    all monitors. You don't need to hold a specific pointing pose.
 2. **Click:** aim, then touch your thumb and index fingertips together with
    the other fingers folded. Two consecutive frames confirm the click.
-   Separate the tips to rearm.
+   To click again, first open your whole hand for three frames or release F8.
+   Opening only the thumb and index finger makes an L, which starts a drag.
    To compensate for finger movement while closing the pinch, the cursor
    rewinds up to three movement frames before clicking. After a tracking gap
    it keeps the last aim. With no previous aim during this F8 hold, it uses
