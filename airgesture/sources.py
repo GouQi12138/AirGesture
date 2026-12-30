@@ -3,7 +3,9 @@
 from collections.abc import Iterator
 from contextlib import ExitStack
 from dataclasses import dataclass
+import math
 from pathlib import Path
+import sys
 import time
 
 import cv2
@@ -27,23 +29,31 @@ class Stereo:
         if (data.get("image_width"), data.get("image_height")) != size:
             raise ValueError(f"Calibrate both cameras for {size[0]}x{size[1]}")
         self.maps = []
-        if "baseline_cm" in data:
+        rectified = "baseline_cm" in data
+        keys = (
+            ("baseline_cm", "focal_length_px")
+            if rectified
+            else (
+                "camera_matrix_left",
+                "distortion_left",
+                "camera_matrix_right",
+                "distortion_right",
+                "R",
+                "T",
+            )
+        )
+        missing = [key for key in keys if data.get(key) is None]
+        if missing:
+            raise ValueError(f"{calibration} needs a value for {', '.join(missing)}")
+        if rectified:
             # Only for a pair that already produces rectified frames.
-            baseline, focal = float(data["baseline_cm"]), float(data["focal_length_px"])
+            baseline, focal = (float(data[key]) for key in keys)
             if baseline <= 0 or focal <= 0:
                 raise ValueError("Stereo baseline and focal length must be positive")
             self.factor = baseline * 10 * focal
         else:
             left, dl, right, dr, rotation, translation = (
-                np.asarray(data[key], dtype=np.float64)
-                for key in (
-                    "camera_matrix_left",
-                    "distortion_left",
-                    "camera_matrix_right",
-                    "distortion_right",
-                    "R",
-                    "T",
-                )
+                np.asarray(data[key], dtype=np.float64) for key in keys
             )
             r1, r2, p1, p2, *_ = cv2.stereoRectify(
                 left,
@@ -83,7 +93,7 @@ class Stereo:
         return left, depth
 
 
-def realsense() -> Iterator[Frame]:
+def realsense(width: int = 640, height: int = 480, fps: int = 30) -> Iterator[Frame]:
     try:
         import pyrealsense2 as rs
     except ImportError as error:
@@ -91,9 +101,12 @@ def realsense() -> Iterator[Frame]:
 
     pipeline = rs.pipeline()
     config = rs.config()
-    config.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
-    config.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
-    profile = pipeline.start(config)
+    config.enable_stream(rs.stream.depth, width, height, rs.format.z16, fps)
+    config.enable_stream(rs.stream.color, width, height, rs.format.bgr8, fps)
+    try:
+        profile = pipeline.start(config)
+    except RuntimeError as error:
+        raise RuntimeError(f"RealSense cannot stream {width}x{height} at {fps} fps: {error}") from error
     try:
         scale = profile.get_device().first_depth_sensor().get_depth_scale() * 1000
         align = rs.align(rs.stream.color)
@@ -106,7 +119,7 @@ def realsense() -> Iterator[Frame]:
                 np.asanyarray(color.get_data()),
                 np.asanyarray(depth.get_data()).astype(np.float32) * scale,
                 time.monotonic(),
-                30,
+                fps,
             )
     finally:
         pipeline.stop()
@@ -125,7 +138,7 @@ def frames(
     fps: float,
 ) -> Iterator[Frame]:
     if mode == "realsense":
-        yield from realsense()
+        yield from realsense(width, height, round(fps))
         return
 
     with ExitStack() as stack:
@@ -154,9 +167,16 @@ def frames(
         while True:
             # Grab both cameras before decoding either one.
             if not all(capture.grab() for capture in captures):
-                if video and index and index >= int(captures[0].get(cv2.CAP_PROP_FRAME_COUNT)):
-                    return
-                raise RuntimeError(f"Input stopped before frame {index + 1}")
+                if not video or not index:
+                    raise RuntimeError(f"Input stopped before frame {index + 1}")
+                reported = captures[0].get(cv2.CAP_PROP_FRAME_COUNT)
+                if index < reported < math.inf:
+                    # A losslessly trimmed clip counts its hidden frames, so this need not be damage.
+                    print(
+                        f"Video ended after {index} of {reported:.0f} reported frames; may be incomplete",
+                        file=sys.stderr,
+                    )
+                return
             images = []
             for capture in captures:
                 ok, image = capture.retrieve()
